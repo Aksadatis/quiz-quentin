@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Cadeau pour Quentin 🎁 — Mobile Friendly</title>
+<style>
+  :root { --bg:#0fb67a; --bg2:#0aa1bd; --card:#ffffff; --ink:#1a1a1a; --accent:#ff7a00; --ok:#10b981; --warn:#e11d48; }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);
+            background: linear-gradient(135deg,var(--bg),var(--bg2));}
+  .wrap{max-width:900px;margin:0 auto;padding:24px;}
+  .card{background:var(--card);border-radius:18px;padding:24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.12);}
+  h1{margin:0 0 8px;font-size:clamp(26px,4.5vw,36px)}
+  h2{margin:0 0 12px;font-size:clamp(18px,3.5vw,22px);color:#333}
+  .q{margin:12px 0 12px;font-weight:700}
+  .opt{display:block;margin:10px 0;padding:10px 12px;border:1px solid #e6e6e6;border-radius:10px;background:#fafafa;cursor:pointer}
+  .opt input{margin-right:8px}
+  .short{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #ddd;font-size:16px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;padding:12px 18px;border:none;border-radius:12px;
+       font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(255,122,0,.3)}
+  .btn.secondary{background:#444}
+  .btn.ghost{background:#111;opacity:.9}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .muted{color:#666;font-size:14px}
+  .center{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .hidden{display:none}
+  .tag{display:inline-block;background:#eef8f3;color:#0d7a50;border:1px solid #cfeede;border-radius:999px;padding:6px 10px;font-size:12px}
+  .result{font-size:18px;margin:12px 0}
+  .progress{display:flex;align-items:center;justify-content:space-between;background:#f7f7f7;border:1px solid #eee;border-radius:12px;padding:8px 12px;margin:10px 0}
+  .bar{height:8px;background:linear-gradient(90deg,var(--accent),#ffd400);border-radius:6px}
+  .bar-wrap{width:100%;background:#eee;border-radius:6px;overflow:hidden;margin-left:10px}
+  .warn{color:var(--warn);font-weight:600}
+  .challenge{background:#fff6ed;border:2px solid #ffd7b2;border-radius:16px;padding:16px 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card" id="screen-start">
+    <h1>Quiz Cadeau pour Quentin 🎉</h1>
+    <p class="muted">10 questions — une par une. Les réponses sont <strong>mélangées</strong> à chaque partie 😉</p>
+    <p style="margin:10px 0 16px;font-size:16px"><strong>Pour avoir ton cadeau, réponds aux 10 questions.</strong><br>
+    Si tu fais un <em>sans-faute</em>… la suite devrait te plaire 😉</p>
+    <div style="margin:14px 0">
+      <label for="name">Ton prénom :</label><br>
+      <input id="name" class="short" placeholder="Quentin" autocomplete="off">
+    </div>
+    <div class="center">
+      <button class="btn" onclick="startQuiz()">Commencer ➜</button>
+      <span class="tag">10 questions</span>
+    </div>
+  </div>
+
+  <div class="card hidden" id="screen-quiz">
+    <div class="progress">
+      <div id="stepTxt" class="tag">Question 1 / 10</div>
+      <div class="bar-wrap"><div id="bar" class="bar" style="width:10%"></div></div>
+    </div>
+    <h2>Allez, vas-y ! 💪</h2>
+    <div class="q" id="qtext"></div>
+    <div id="options"></div>
+    <div class="center">
+      <button id="prevBtn" class="btn secondary" onclick="prev()" disabled>← Précédent</button>
+      <button id="checkBtn" class="btn ghost" onclick="check()">Valider la réponse ✓</button>
+      <button id="nextBtn" class="btn" onclick="next()" disabled>Suivant →</button>
+    </div>
+    <div id="note" class="muted"></div>
+  </div>
+
+  <div class="card hidden" id="screen-challenge">
+    <h1>Bravo, bravo toi ! 🎉</h1>
+    <p>Tu as répondu correctement aux 10 questions 👏</p>
+    <p class="muted">…Ah zut, j’ai oublié : il reste une <strong>petite étape finale</strong> avant le cadeau 😇</p>
+    <div class="challenge" style="margin-top:12px">
+      <h3 style="margin:0 0 8px">Dernier petit défi (au choix) :</h3>
+      <label class="opt"><input type="radio" name="chall" value="pompes">Faire <strong>10 pompes</strong> (validées par ta moitié 😉)</label>
+      <label class="opt"><input type="radio" name="chall" value="squats">Faire <strong>20 squats</strong> ou une <strong>petite danse</strong> de 20 secondes 💃</label>
+      <label class="opt"><input type="radio" name="chall" value="marche">Montrer à <strong>Arlo</strong> que tu es prêt : 30&nbsp;secondes de marche rapide sur place 🐶</label>
+      <div class="center">
+        <button class="btn" onclick="challengeDone()">J’ai fait le défi ✅</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="screen-final">
+    <h1>🎉 Bravo, <span id="who3"></span> !</h1>
+    <p class="result">Maintenant, c’est sûr : le quiz est terminé. <br>Tu peux récupérer ton cadeau. 🎁</p>
+    <div class="center">
+      <button class="btn secondary" onclick="again()">Rejouer</button>
+      <button class="btn" onclick="window.print()">Imprimer</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  { id:'q1', text:"1) Le meilleur moment pour mettre ses baskets, c’est…", type:'single',
+    options:[
+      {label:"Quand la motivation tombe du ciel 🌧️", correct:false},
+      {label:"Maintenant, même si c’est pour 10 minutes ⏱️", correct:true},
+      {label:"Après 6 cafés et 3 siestes ☕😴", correct:false},
+      {label:"Quand il y a une promo chez Décathlon", correct:false}
+    ]
+  },
+  { id:'q2', text:"2) Dans la pub, Audi a un slogan mondialement connu. Lequel ?", type:'single',
+    options:[
+      {label:"Vorsprung durch Technik", correct:true},
+      {label:"The Power of Dreams", correct:false},
+      {label:"Just Do It", correct:false},
+      {label:"Red Bull te donne des ailes", correct:false}
+    ]
+  },
+  { id:'q3', text:"3) Le teckel, la race d’Arlo, est aussi surnommé…", type:'single',
+    options:[
+      {label:"Saucisse dog 🌭", correct:true},
+      {label:"Dachshund (nom allemand officiel)", correct:false},
+      {label:"Basset miniature", correct:false},
+      {label:"Croissant sur pattes 🥐", correct:false}
+    ]
+  },
+  { id:'q4', text:"4) Quel fromage français est surnommé “le roi des fromages” ?", type:'single',
+    options:[
+      {label:"Brie de Meaux", correct:true},
+      {label:"Camembert", correct:false},
+      {label:"Babybel édition collector", correct:false},
+      {label:"Fromage à raclette parfum fraise 🍓🧀", correct:false}
+    ]
+  },
+  { id:'q5', text:"5) Combien font 7 × 8 ?", type:'single',
+    options:[
+      {label:"42 (parce que c’est toujours la réponse à tout 🤯)", correct:false},
+      {label:"56", correct:true},
+      {label:"678 (parce que 7 et 8 collés)", correct:false},
+      {label:"72", correct:false}
+    ]
+  },
+  { id:'q6', text:"6) Quelle est la capitale du Maroc ?", type:'single',
+    options:[
+      {label:"Casablanca", correct:false},
+      {label:"Marrakech", correct:false},
+      {label:"Rabat", correct:true},
+      {label:"Le pays des tagines infinis 🍲", correct:false}
+    ]
+  },
+  { id:'q7', text:"7) Qui a conçu le dôme du Panthéon à Paris ?", type:'single',
+    options:[
+      {label:"Jacques-Germain Soufflot", correct:true},
+      {label:"Gustave Eiffel", correct:false},
+      {label:"Viollet-le-Duc", correct:false},
+      {label:"Jean-Claude Van Damme", correct:false}
+    ]
+  },
+  { id:'q8', text:"8) Dans l’usinage de précision, CNC veut dire…", type:'single',
+    options:[
+      {label:"Computer Numerical Control", correct:true},
+      {label:"Chaudronnerie Nationale de Champagne", correct:false},
+      {label:"Contrôle Numérique de Coupe", correct:false},
+      {label:"C’est Nul Comme-ça", correct:false}
+    ]
+  },
+  { id:'q9', text:"9) Parmi ces propositions, lesquelles sont des valeurs officielles de Décathlon ? (plusieurs réponses possibles)", type:'multi',
+    options:[
+      {label:"Vitalité (parce que courir après le bus, ça compte aussi 🚌💨)", correct:true, key:'a'},
+      {label:"Responsabilité (parce qu’il faut bien ramener les bières vides au tri 🍺♻️)", correct:true, key:'b'},
+      {label:"Authenticité (parce qu’on ne peut pas faire semblant après 10 pompes 💪)", correct:true, key:'c'},
+      {label:"Générosité (parce que partager ses frites, c’est un vrai test de caractère 🍟❤️)", correct:true, key:'d'},
+      {label:"Pizza du vendredi soir 🍕", correct:false, key:'e'}
+    ]
+  },
+  { id:'q10', text:"10) Laquelle de ces personnalités est également née le 4 octobre ?", type:'single',
+    options:[
+      {label:"Julien Clerc (parce que je ne suis pas sûre que tu vois qui c’est 🎶)", correct:true},
+      {label:"Jean Dujardin (parce que c’est la version french du beau mec 🇫🇷)", correct:false},
+      {label:"Tom Hardy (parce que c’est la version british du beau mec 🇬🇧)", correct:false},
+      {label:"Vladimir Poutine (parce qu’ils sont partout ces Russes… 🇷🇺)", correct:false}
+    ]
+  }
+];
+
+let step = 0;
+let answers = Array(QUESTIONS.length).fill(null);
+let shuffledOptionsPerQ = [];
+
+function startQuiz(){
+  shuffledOptionsPerQ = QUESTIONS.map(q => shuffle([...Array(q.options.length).keys()]));
+  step = 0;
+  answers = Array(QUESTIONS.length).fill(null);
+  toggle('screen-start', false);
+  toggle('screen-final', false);
+  toggle('screen-challenge', false);
+  toggle('screen-quiz', true);
+  render();
+}
+
+function render(){
+  const q = QUESTIONS[step];
+  $('#qtext').textContent = q.text;
+  $('#stepTxt').textContent = `Question ${step+1} / ${QUESTIONS.length}`;
+  $('#bar').style.width = `${((step+1)/QUESTIONS.length)*100}%`;
+
+  const opts = $('#options');
+  opts.innerHTML = '';
+
+  const indices = shuffledOptionsPerQ[step];
+  indices.forEach((idx) => {
+    const opt = q.options[idx];
+    const label = document.createElement('label');
+    label.className = 'opt';
+    const input = document.createElement('input');
+    input.type = q.type === 'multi' ? 'checkbox' : 'radio';
+    input.name = `q_${step}`;
+    input.value = idx;
+    if(answers[step]){
+      if(q.type==='multi'){ input.checked = answers[step].includes(idx); }
+      else { input.checked = (answers[step]===idx); }
+    }
+    input.addEventListener('change', ()=>{
+      $('#note').textContent='';
+      $('#nextBtn').disabled=true;
+      saveCurrentSelection();
+      if(q.type==='single'){ check(); }
+    });
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(' ' + opt.label));
+    opts.appendChild(label);
+  });
+
+  $('#prevBtn').disabled = (step===0);
+  $('#nextBtn').disabled = true;
+  $('#checkBtn').style.display = (q.type==='multi') ? 'inline-block' : 'none';
+  $('#note').textContent = (q.type==='multi') ? "Coche plusieurs réponses, puis « Valider la réponse »." : "Tape pour choisir : si c’est correct, « Suivant » s’activera.";
+}
+
+function saveCurrentSelection(){
+  const q = QUESTIONS[step];
+  const selected = [...document.querySelectorAll(`input[name="q_${step}"]:checked`)].map(x=>parseInt(x.value,10));
+  answers[step] = (q.type==='multi') ? selected : (selected.length? selected[0] : null);
+}
+
+function check(){
+  const q = QUESTIONS[step];
+  let correct = false;
+  if(q.type==='single'){
+    const idx = answers[step];
+    if(idx===null){ $('#note').innerHTML = "<span class='warn'>Choisis une réponse.</span>"; return; }
+    correct = q.options[idx].correct === true;
+  }else{
+    const chosen = (answers[step]||[]);
+    if(chosen.length===0){ $('#note').innerHTML = "<span class='warn'>Coche au moins une option.</span>"; return; }
+    const allGoodIdx = q.options.map((o,idx)=>o.correct?idx:null).filter(v=>v!==null);
+    const onlyGood = chosen.every(x => allGoodIdx.includes(x));
+    const hasAllGood = allGoodIdx.every(x => chosen.includes(x));
+    correct = (onlyGood && hasAllGood);
+  }
+  if(correct){
+    $('#note').innerHTML = "✅ Bonne réponse ! Tu peux passer à la suivante.";
+    $('#nextBtn').disabled = false;
+  }else{
+    $('#note').innerHTML = "<span class='warn'>❌ Mauvaise réponse. Essaie encore.</span>";
+    $('#nextBtn').disabled = true;
+  }
+}
+
+function next(){
+  if(step < QUESTIONS.length-1){
+    step++;
+    render();
+  }else{
+    toggle('screen-quiz', false);
+    toggle('screen-challenge', true);
+  }
+}
+
+function prev(){
+  saveCurrentSelection();
+  if(step>0){ step--; render(); }
+}
+
+function challengeDone(){
+  toggle('screen-challenge', false);
+  $('#who3').textContent = ($('#name').value||'Quentin');
+  toggle('screen-final', true);
+}
+
+function toggle(id, show){ document.getElementById(id).classList[show?'remove':'add']('hidden'); }
+function $(sel){ return document.querySelector(sel); }
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+</script>
+</body>
+</html>
